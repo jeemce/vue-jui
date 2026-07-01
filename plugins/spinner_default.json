@@ -1,0 +1,39 @@
+{
+	"widgetName": "spinner",
+	"version": "1.12.1",
+	"description": "Default configuration for jQuery UI Spinner widget",
+	"options": {
+		"culture": null,
+		"disabled": false,
+		"icons": {
+			"down": "ui-icon-triangle-1-s",
+			"up": "ui-icon-triangle-1-n"
+		},
+		"incremental": true,
+		"max": null,
+		"min": null,
+		"numberFormat": null,
+		"page": 10,
+		"step": 1
+	},
+	"events": [
+		"change",
+		"create",
+		"spin",
+		"start",
+		"stop"
+	],
+	"methods": [
+		"destroy",
+		"disable",
+		"enable",
+		"instance",
+		"option",
+		"pageDown",
+		"pageUp",
+		"stepDown",
+		"stepUp",
+		"value",
+		"widget"
+	]
+}
