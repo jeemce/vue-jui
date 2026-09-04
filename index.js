@@ -15,15 +15,14 @@ export { default as JuiAutocomplete } from './widgets/jui_autocomplete.vue';
 export { default as JuiButton } from './widgets/jui_button.vue';
 export { default as JuiDatepicker } from './widgets/jui_datepicker.vue';
 export { default as JuiDialog } from './widgets/jui_dialog.vue';
-export { default as JuiMenu } from './widgets/jui_menu.vue';
 export { default as JuiProgressbar } from './widgets/jui_progressbar.vue';
-export { default as JuiSelectmenu } from './widgets/jui_selectmenu.vue';
 export { default as JuiSlider } from './widgets/jui_slider.vue';
 export { default as JuiSpinner } from './widgets/jui_spinner.vue';
 export { default as JuiTabs } from './widgets/jui_tabs.vue';
 export { default as JuiTooltip } from './widgets/jui_tooltip.vue';
 
 // Helper untuk load plugin configs
+export { useJuiWidget, ensureJQueryUI } from './plugins/useJuiWidget.js';
 export async function loadPluginConfig(widgetName) {
 	try {
 		const response = await fetch(`./plugins/${widgetName}_default.json`);
@@ -47,9 +46,7 @@ export function createVueJui(options = {}) {
 			app.component('JuiButton', JuiButton);
 			app.component('JuiDatepicker', JuiDatepicker);
 			app.component('JuiDialog', JuiDialog);
-			app.component('JuiMenu', JuiMenu);
 			app.component('JuiProgressbar', JuiProgressbar);
-			app.component('JuiSelectmenu', JuiSelectmenu);
 			app.component('JuiSlider', JuiSlider);
 			app.component('JuiSpinner', JuiSpinner);
 			app.component('JuiTabs', JuiTabs);

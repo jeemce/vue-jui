@@ -1,196 +1,136 @@
-# Panduan Testing & Debugging
+# Testing & Debugging Guide
 
-## Ringkasan
+## Overview
 
-Proyek vue-jui menggunakan 2 jenis testing:
-1. **Unit & Integration Test** - Menggunakan Vitest + Happy DOM
-2. **Browser/E2E Test** - Menggunakan Playwright
+vue-jui uses two test types:
+1. **Unit & Integration Test** — Vitest + Happy DOM
+2. **Browser/E2E Test** — Playwright (system-installed browsers)
 
-## Instalasi Dependensi
+## Setup
 
-Pastikan semua dependensi terinstal:
 ```bash
 npm install
 ```
 
-Untuk Playwright, Anda tidak perlu mengunduh browser karena kita menggunakan browser yang sudah terinstall di sistem.
+For Playwright, no browser download is needed — it uses system-installed browsers.
 
 ---
 
-## 1. Unit & Integration Test
+## Unit & Integration Test
 
-### Struktur Test
-- `tests/unit/` - Unit test untuk komponen individual
-- `tests/integration/` - Integration test untuk interaksi antar komponen
+### Structure
+- `tests/unit/` — Individual component tests
+- `tests/integration/` — Component interaction tests
 
-### Cara Menjalankan
+### Commands
 
-#### Menjalankan semua test sekali:
 ```bash
+# Run all tests once
 npm test -- --run
-```
 
-#### Menjalankan test dalam mode watch:
-```bash
+# Watch mode
 npm test
-```
 
-#### Menjalankan test dengan UI (Vitest UI):
-```bash
+# Vitest UI
 npm run test:ui
-```
 
-### Contoh Menjalankan Test Tertentu
-
-```bash
-# Jalankan test hanya untuk jui_button
+# Specific file
 npm test -- tests/unit/jui_button.test.js
 
-# Jalankan test dengan pola pencarian
+# Pattern match
 npm test -- -t "should render"
 ```
 
-### Konfigurasi Vitest
-File konfigurasi: [vitest.config.js](file:///c:/works/jsmono/vue-jui/vitest.config.js)
-
+### Vitest Config
+File: `vitest.config.js`
 - Environment: happy-dom
-- Setup file: [tests/setup.js](file:///c:/works/jsmono/vue-jui/tests/setup.js)
-- Exclude: tests/browser/ (agar tidak bentrok dengan Playwright)
+- Setup: `tests/setup.js`
+- Exclude: `tests/browser/` (avoid Playwright conflicts)
 
 ---
 
-## 2. Browser Test (Playwright)
+## Browser Test (Playwright)
 
-### Struktur Test
-- `tests/browser/` - E2E test dengan Playwright
+### Structure
+- `tests/browser/` — E2E tests
 
-### Cara Menjalankan
+### Commands
 
-#### Menjalankan semua browser test:
 ```bash
+# Run all browser tests
 npm run test:browser
-```
 
-#### Menjalankan test dengan UI Playwright:
-```bash
+# Playwright UI
 npm run test:browser:ui
+
+# Specific test
+npm run test:browser -- tests/browser/browser.test.js
+
+# Named test
+npm run test:browser -- -g "should render"
 ```
 
-### Konfigurasi Browser
+### Browser Config
+File: `playwright.config.js` — Uses system Chrome and Firefox Nightly.
 
-File konfigurasi: [playwright.config.js](file:///c:/works/jsmono/vue-jui/playwright.config.js)
-
-Saat ini kita menggunakan:
-- Google Chrome (sudah terinstall di sistem)
-- Firefox Nightly (dinonaktifkan sementara karena masalah kompabilitas)
-
-### Konfigurasi Path Browser
-
-File: [.env](file:///c:/works/jsmono/vue-jui/.env)
-
-Anda dapat mengubah path browser sesuai lokasi di sistem Anda:
+### Browser Paths
+File: `.env.example` (copy to `.env` and customize):
 ```env
-# Google Chrome path
+# Chrome (Windows example)
 CHROME_EXECUTABLE_PATH=C:\Program Files\Google\Chrome\Application\chrome.exe
 
-# Firefox Nightly path (dinonaktifkan)
+# Firefox Nightly (disabled by default)
 # FIREFOX_EXECUTABLE_PATH=C:\Program Files\Firefox Nightly\firefox.exe
 ```
 
 ---
 
-## Panduan Debugging
+## Debugging
 
-### 1. Debugging Unit & Integration Test
+### 1. Unit & Integration Test
 
-#### Menggunakan console.log di test
-Tambahkan `console.log()` di test Anda untuk melihat nilai variabel:
-```javascript
-test('contoh test', () => {
+```js
+// console.log in test
+test("example", () => {
   const wrapper = mount(JuiButton);
-  console.log('Wrapper:', wrapper);
+  console.log("Wrapper:", wrapper);
   // ...
 });
 ```
 
-#### Menggunakan Vitest UI
-Jalankan `npm run test:ui` untuk melihat antarmuka visual dan debug test.
+Visual UI: `npm run test:ui`
 
-#### Debugging dengan breakpoint
-Anda dapat menggunakan debugger dengan menambahkan `debugger;` di kode test dan menjalankan:
+Breakpoint: add `debugger;` in test code, run:
 ```bash
 npm run test -- --inspect
 ```
 
-### 2. Debugging Browser Test
+### 2. Browser Test
 
-#### Menjalankan browser tidak dalam mode headless
-Ubah konfigurasi di [playwright.config.js](file:///c:/works/jsmono/vue-jui/playwright.config.js):
-```javascript
+Non-headless mode in `playwright.config.js`:
+```js
 use: {
-  headless: false, // Ubah ke false
-  // ...
+  headless: false,
 }
 ```
 
-#### Menggunakan Playwright UI
-Jalankan `npm run test:browser:ui` untuk:
-- Melihat interaksi di browser secara real-time
-- Step-by-step debugging
-- Melihat network request dan console logs
+Playwright UI: `npm run test:browser:ui` — Real-time debugging, step-by-step, network/logs.
 
-#### Menjalankan test spesifik
-```bash
-# Jalankan satu file test
-npm run test:browser -- tests/browser/browser.test.js
-
-# Jalankan test dengan nama tertentu
-npm run test:browser -- -g "should render"
-```
-
-#### Melihat console.log dari browser
-Gunakan `page.evaluate()` untuk melihat nilai di browser:
-```javascript
-test('contoh debug', async ({ page }) => {
+Console.log from browser:
+```js
+test("debug", async ({ page }) => {
   await page.setContent(html);
-  // Debug nilai di browser
-  const value = await page.evaluate(() => {
-    console.log('Debug di browser');
-    return window.someValue;
-  });
-  console.log('Value:', value);
+  const value = await page.evaluate(() => window.someValue);
+  console.log("Value:", value);
 });
 ```
 
 ---
 
-## Tips & Best Practice
+## Best Practices
 
-1. **Jalankan test secara teratur** - Setiap perubahan kode harus diikuti dengan test
-2. **Gunakan real dependency** - Jangan mock jQuery/UI untuk hasil test yang realistis
-3. **Tulis test yang jelas** - Nama test harus menjelaskan apa yang diuji
-4. **Gunakan describe blocks** - Kelompokkan test yang terkait
-5. **Tambahkan comments** - Jelaskan alasan test dibuat jika kompleks
-
----
-
-## Troubleshooting
-
-### Masalah: Playwright tidak dapat menemukan browser
-- Periksa path di file `.env` sudah benar
-- Pastikan browser terinstall di lokasi tersebut
-
-### Masalah: Test timeout
-- Tambahkan `await page.waitForTimeout()` jika perlu
-- Atur `timeout` yang lebih lama di konfigurasi
-
-### Masalah: Vitest mencoba menjalankan Playwright test
-- Pastikan `exclude` di [vitest.config.js](file:///c:/works/jsmono/vue-jui/vitest.config.js) sudah termasuk `tests/browser/`
-
----
-
-## Referensi
-
-- [Dokumentasi Vitest](https://vitest.dev/)
-- [Dokumentasi Playwright](https://playwright.dev/)
-- [jQuery UI API Documentation](https://api.jqueryui.com/)
+1. Run tests regularly after code changes.
+2. Use real jQuery/jQuery UI dependencies — do not mock.
+3. Write descriptive test names.
+4. Group related tests with `describe`.
+5. Add explanation comments for complex tests.
